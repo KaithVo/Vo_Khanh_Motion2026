@@ -32,13 +32,11 @@ public class GunshipController : MonoBehaviour
             Collider2D cannonballCollider = cannonball.GetComponent<Collider2D>();
             Collider2D gunCollider = GetComponent<Collider2D>();
 
-            Physics2D.IgnoreCollision(cannonballCollider, gunCollider);
+           // Physics2D.IgnoreCollision(cannonballCollider, gunCollider);
 
 
             //TEST 3: GETIGNORECOLLISION
-            bool isIgnoring = Physics2D.GetIgnoreCollision(cannonballCollider, Collider)
-
-            Debug.Log("Ignoring collision: " + isIgnoring);
+            //bool isIgnoring = Physics2D.GetIgnoreCollision(cannonballCollider, gunCollider);
             //Test1: Toque
             rb.AddTorque(590f);
         }
@@ -56,7 +54,8 @@ public class GunshipController : MonoBehaviour
             Collider2D cannonballCollider = cannonball.GetComponent<Collider2D>();
             Collider2D gunCollider = GetComponent<Collider2D>();
 
-            Physics2D.IgnoreCollision(cannonballCollider, gunCollider);
+           // Physics2D.IgnoreCollision(cannonballCollider, gunCollider);
+
 
             //Test1: Toque
             rb.AddTorque(509f);
@@ -85,12 +84,12 @@ public class GunshipController : MonoBehaviour
     //if the canon ball collides with something, destroy it
     void OnCollisionEnter2D(Collision2D collision)
     {
-        Debug.Log("Collision enter");
+       // Debug.Log("Collision enter");
     }
 
     void OnCollisionExit2D(Collision2D collision)
     {
-        Debug.Log("Collision exit");
+       // Debug.Log("Collision exit");
 
     }
 
