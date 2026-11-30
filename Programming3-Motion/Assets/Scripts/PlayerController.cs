@@ -10,19 +10,37 @@ public class PlayerController : MonoBehaviour
         left, right
     }
 
+    public enum MoveState
+    {
+        idle, move, walk, jump
+    }
+    private MoveState currentMoveState = MoveState.idle;
+
+ 
+    public float dashSpeed;
+    private bool isDashing = false;
+    private bool dashTriggered = false;
+    public float dashDuration;
+    private float timeDashing = 0f;
+
     public Rigidbody2D playerRB;
 
     public float accelerationTime;
     public float decelerationTime;
     public float maxSpeed;
 
+
     public float groundCheckDistance;
+
+    public LayerMask groundMask;
+
 
     private float acceleration;
     private float deceleration;
-    
 
+    //This is storing the last direction that the character has been facing
     private FacingDirection lastFacingDirection = FacingDirection.right;
+    private Vector2 playerInput;
 
     // Start is called before the first frame update
     void Start()
@@ -31,12 +49,11 @@ public class PlayerController : MonoBehaviour
         deceleration = maxSpeed / decelerationTime;
     }
 
-    // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
-        Vector2 playerInput = new Vector2();
+        playerInput = new Vector2();
         if (Keyboard.current.leftArrowKey.isPressed)
         {
             playerInput.x -= 1f;
@@ -45,31 +62,85 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.x += 1f;
         }
+
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame)
+        {
+
+        }
+        //the problem with this is that the playerInput is being set to 0,0 every frame, so if the player is holding down a key,
+        //it will be overwritten by the next frame's input. This means that the player will only move for one frame and then stop. To fix this,
+        //we need to check if the player is holding down a key and only set the playerInput to 0,0 if they are not holding down any keys.
+
         MovementUpdate(playerInput);
+    }
+
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (Keyboard.current.leftShiftKey.wasPressedThisFrame)
+        {
+            dashTriggered = true;
+            isDashing = true;
+        }
     }
 
     private void MovementUpdate(Vector2 playerInput)
     {
         Vector2 currentVelocity = playerRB.linearVelocity;
 
+        //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
+        if (!isDashing)
+        {
+            currentVelocity = WalkUpdate(playerInput, currentVelocity);
+        }
+        else
+        {
+            if (dashTriggered)
+            {
+                if (lastFacingDirection == FacingDirection.left)
+                {
+                    currentVelocity.x = -dashSpeed;
+                }
+                else
+                {
+                    currentVelocity.x = dashSpeed;
+                }
+
+                dashTriggered = false;
+            }
+
+            timeDashing += Time.deltaTime;
+            if (timeDashing > dashDuration)
+            {
+                isDashing = false;
+                timeDashing = 0f;
+            }
+        }
+        //Run the dash logic for this otherwise
+
+        playerRB.linearVelocity = currentVelocity;
+    }
+    private Vector2 WalkUpdate(Vector2 playerInput, Vector2 currentVelocity)
+    {
         if (playerInput.x != 0)
         {
             currentVelocity.x += playerInput.x * acceleration * Time.deltaTime;
         }
         else
         {
-            //if player is not processing any input, we want to decelerate the player until they stop moving
-            //We do this by subtracting the deceleration from the current velocity, but we need to make sure that we don't overshoot and go past 0
-            //subtract the negative value ( to the negative direction) if the player is moving left, and subtract the positive value (to the positive direction) if the player is moving right
-            float changeVelocity = Mathf.Sign(currentVelocity.x) * deceleration * Time.deltaTime;
-            if (Mathf.Abs(changeVelocity) > Mathf.Abs(currentVelocity.x))
+            //Player is not pressing keys, so we are decelerating
+            float changeInXVelocity = Mathf.Sign(currentVelocity.x) * deceleration * Time.deltaTime;
+
+            //If the change would make the velocity switch directions, then stop
+            if (Mathf.Abs(changeInXVelocity) > Mathf.Abs(currentVelocity.x))
             {
-                currentVelocity.x = 0;
+                currentVelocity.x = 0f;
             }
+            //Else, decelerate as normal
             else
             {
-                //if the player is moving left, we want to subtract a negative value, which will increase the velocity towards 0
-                currentVelocity.x -= changeVelocity;
+                currentVelocity.x -= changeInXVelocity;
             }
         }
 
@@ -80,9 +151,7 @@ public class PlayerController : MonoBehaviour
             //Mathf.Clamp(-maxSpeed, maxSpeed, );
         }
 
-        playerRB.linearVelocity = currentVelocity;
-
-
+        return currentVelocity;
     }
 
     public bool IsWalking()
@@ -91,25 +160,33 @@ public class PlayerController : MonoBehaviour
     }
     public bool IsGrounded()
     {
-        bool isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance);
-        Debug.DrawLine(transform.position, transform.position + Vector3.down * groundCheckDistance, Color.red);
+        //THE ORDER OF THE PARAMETERS MATTERS!!!
+        bool isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, groundMask);
+        //Debug.DrawLine(transform.position, transform.position + Vector3.down * groundCheckDistance, Color.red);
         return isGrounded;
+    }
+
+    public bool IsDashing()
+    {
+        bool isDashing = playerInput.x != 0 && Keyboard.current.shiftKey.isPressed;
+
+        return isDashing;
     }
 
     public FacingDirection GetFacingDirection()
     {
- if (playerRB.linearVelocity.x > 0)
+        if (playerRB.linearVelocityX > 0)
         {
             lastFacingDirection = FacingDirection.right;
-        
         }
-        else if (playerRB.linearVelocity.x < 0)
+        else if (playerRB.linearVelocityX < 0)
         {
             lastFacingDirection = FacingDirection.left;
-
         }
+
         return lastFacingDirection;
     }
 }
+
 
 
