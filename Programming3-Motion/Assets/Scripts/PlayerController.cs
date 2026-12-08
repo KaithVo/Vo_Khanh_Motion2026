@@ -49,6 +49,12 @@ public class PlayerController : MonoBehaviour
     private bool jumpPressed = false;
     private float normalGravity;
 
+    // Task 2 - Terminal Velocity
+    public float terminalSpeed;
+
+    // Task 3 - Coyote Time
+    public float coyoteTime;
+
     //This is storing the last direction that the character has been facing
     private FacingDirection lastFacingDirection = FacingDirection.right;
     private Vector2 playerInput;
@@ -107,8 +113,18 @@ public class PlayerController : MonoBehaviour
     {
 
         Vector2 currentVelocity = playerRB.linearVelocity;
+        // Check if the player is grounded
+        if (IsGrounded())
+        {
+            coyoteTime = 0;
+        }
+        else
+        {
+            coyoteTime -= Time.deltaTime;
+        }
+
         // Check if the player can jump
-        if (jumpPressed && IsGrounded() && !isJumping)
+        if (jumpPressed && (IsGrounded() || coyoteTime > 0f) && !isJumping)
         {
             currentVelocity.y = jumpVelocity;
 
@@ -116,6 +132,9 @@ public class PlayerController : MonoBehaviour
 
             // Disable Unity gravity
             playerRB.gravityScale = 0f;
+
+            // Reset coyote time
+            coyoteTime = 0f;
         }
 
         jumpPressed = false;
@@ -126,6 +145,11 @@ public class PlayerController : MonoBehaviour
             currentVelocity.y += jumpGravity * Time.deltaTime;
         }
 
+        // Task 2 - Terminal Velocity
+        if (currentVelocity.y < -terminalSpeed)
+        {
+            currentVelocity.y = -terminalSpeed;
+        }
         // Check if the player has landed
         if (isJumping && IsGrounded() && currentVelocity.y <= 0f)
         {
@@ -136,6 +160,9 @@ public class PlayerController : MonoBehaviour
             // Restore original gravity
             playerRB.gravityScale = normalGravity;
         }
+
+
+  
 
         //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
         if (!isDashing)
