@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -38,6 +39,16 @@ public class PlayerController : MonoBehaviour
     private float acceleration;
     private float deceleration;
 
+    //Jump Task 1
+    public float apexHeight;
+    public float apexTime;
+
+    private float jumpVelocity;
+    private float jumpGravity;
+    private bool isJumping = false;
+    private bool jumpPressed = false;
+    private float normalGravity;
+
     //This is storing the last direction that the character has been facing
     private FacingDirection lastFacingDirection = FacingDirection.right;
     private Vector2 playerInput;
@@ -47,6 +58,11 @@ public class PlayerController : MonoBehaviour
     {
         acceleration = maxSpeed / accelerationTime;
         deceleration = maxSpeed / decelerationTime;
+
+        normalGravity = playerRB.gravityScale;
+
+        jumpVelocity = (2f * apexHeight) / apexTime;
+        jumpGravity = (-2f * apexHeight) / apexTime;
     }
 
     void FixedUpdate()
@@ -63,10 +79,7 @@ public class PlayerController : MonoBehaviour
             playerInput.x += 1f;
         }
 
-        if (Keyboard.current.upArrowKey.wasPressedThisFrame)
-        {
 
-        }
         //the problem with this is that the playerInput is being set to 0,0 every frame, so if the player is holding down a key,
         //it will be overwritten by the next frame's input. This means that the player will only move for one frame and then stop. To fix this,
         //we need to check if the player is holding down a key and only set the playerInput to 0,0 if they are not holding down any keys.
@@ -83,11 +96,46 @@ public class PlayerController : MonoBehaviour
             dashTriggered = true;
             isDashing = true;
         }
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            jumpPressed = true;
+        }
+
     }
 
     private void MovementUpdate(Vector2 playerInput)
     {
+
         Vector2 currentVelocity = playerRB.linearVelocity;
+        // Check if the player can jump
+        if (jumpPressed && IsGrounded() && !isJumping)
+        {
+            currentVelocity.y = jumpVelocity;
+
+            isJumping = true;
+
+            // Disable Unity gravity
+            playerRB.gravityScale = 0f;
+        }
+
+        jumpPressed = false;
+
+        // Apply our own gravity
+        if (isJumping)
+        {
+            currentVelocity.y += jumpGravity * Time.deltaTime;
+        }
+
+        // Check if the player has landed
+        if (isJumping && IsGrounded() && currentVelocity.y <= 0f)
+        {
+            currentVelocity.y = 0f;
+
+            isJumping = false;
+
+            // Restore original gravity
+            playerRB.gravityScale = normalGravity;
+        }
 
         //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
         if (!isDashing)
