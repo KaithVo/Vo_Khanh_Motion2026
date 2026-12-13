@@ -139,7 +139,14 @@ public class PlayerController : MonoBehaviour
         Vector2 currentVelocity = playerRB.linearVelocity;
 
         //Charging Mechenic
+        // Start charging
+        if (chargePressed && !isChargeLaunching)
+        {
+            isCharging = true;
+            chargeTimer = 0f;
+        }
 
+        // Increase charge time
         if (isCharging)
         {
             chargeTimer += Time.deltaTime;
@@ -149,6 +156,41 @@ public class PlayerController : MonoBehaviour
                 chargeTimer = 3f;
             }
         }
+
+        // Release the charge
+        if (!chargePressed && isCharging)
+        {
+            isCharging = false;
+            isChargeLaunching = true;
+            chargeDurationTimer = 0f;
+        }
+
+        // Launch the player
+        if (isChargeLaunching)
+        {
+            chargeDurationTimer += Time.deltaTime;
+
+            float chargeAmount = chargeTimer / 3f;
+
+            float launchSpeed = chargeSpeed * chargeAmount;
+
+            float direction = playerInput.x;
+
+            if (direction == 0)
+            {
+                direction = 1f;
+            }
+
+            currentVelocity.x = direction * launchSpeed;
+
+            if (chargeDurationTimer >= chargeDuration)
+            {
+                isChargeLaunching = false;
+            }
+        }
+
+        // Reset input flags
+        chargePressed = false;
 
 
         // Check if the player is grounded
