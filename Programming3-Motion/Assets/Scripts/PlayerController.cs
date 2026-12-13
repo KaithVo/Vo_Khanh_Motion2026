@@ -59,6 +59,20 @@ public class PlayerController : MonoBehaviour
     private FacingDirection lastFacingDirection = FacingDirection.right;
     private Vector2 playerInput;
 
+    //Charging Mechanic
+    [Header("Charge Settings")]
+
+    public float chargeSpeed = 12f;
+    public float chargeDuration = 0.25f;
+
+    private float chargeTimer = 0f;
+    private float chargeDurationTimer = 0f;
+
+    //Condition check
+    private bool isCharging = false;
+    private bool isChargeLaunching = false;
+    private bool chargePressed = false;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -107,12 +121,36 @@ public class PlayerController : MonoBehaviour
             jumpPressed = true;
         }
 
+        if (Keyboard.current.leftShiftKey.wasPressedThisFrame)
+        {
+            chargePressed = true;
+        }
+
+        if (Keyboard.current.leftShiftKey.wasReleasedThisFrame)
+        {
+            chargePressed = false;
+        }
+
     }
 
     private void MovementUpdate(Vector2 playerInput)
     {
 
         Vector2 currentVelocity = playerRB.linearVelocity;
+
+        //Charging Mechenic
+
+        if (isCharging)
+        {
+            chargeTimer += Time.deltaTime;
+
+            if (chargeTimer >= 3f)
+            {
+                chargeTimer = 3f;
+            }
+        }
+
+
         // Check if the player is grounded
         if (IsGrounded())
         {
@@ -162,8 +200,6 @@ public class PlayerController : MonoBehaviour
         }
 
 
-  
-
         //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
         if (!isDashing)
         {
@@ -196,6 +232,8 @@ public class PlayerController : MonoBehaviour
 
         playerRB.linearVelocity = currentVelocity;
     }
+
+
     private Vector2 WalkUpdate(Vector2 playerInput, Vector2 currentVelocity)
     {
         if (playerInput.x != 0)

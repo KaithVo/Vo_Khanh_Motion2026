@@ -1722,6 +1722,7 @@ MonoBehaviour:
   apexHeight: 2
   apexTime: 0.5
   terminalSpeed: 20
+  coyoteTime: 100
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
