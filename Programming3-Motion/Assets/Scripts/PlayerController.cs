@@ -99,10 +99,15 @@ public class PlayerController : MonoBehaviour
         normalGravity = playerRB.gravityScale;
 
         jumpVelocityFirstJump = (2f * apexHeightFirstJump) / apexTimeFirstJump;
-        jumpGravityFirstJump = (-2f * apexHeightFirstJump) / apexTimeFirstJump;
 
-        jumpVelocitySecondJump = (3f * apexHeightSecondJump) / apexTimeSecondJump;
-        jumpGravitySecondJump = (-3f * apexHeightSecondJump) / apexTimeSecondJump;
+        jumpGravityFirstJump = (-2f * apexHeightFirstJump) /
+                               (apexTimeFirstJump * apexTimeFirstJump);
+
+
+        jumpVelocitySecondJump = (2f * apexHeightSecondJump) / apexTimeSecondJump;
+
+        jumpGravitySecondJump = (-2f * apexHeightSecondJump) /
+                                (apexTimeSecondJump * apexTimeSecondJump);
 
 
         //Normal sprite color at the start

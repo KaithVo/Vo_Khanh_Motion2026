@@ -1719,16 +1719,16 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 8
-  apexHeight: 5
-  apexTime: 0.5
   terminalSpeed: 20
   coyoteTime: 100
   playerSprite: {fileID: 874392359}
   chargingColor: {r: 1, g: 0, b: 0, a: 1}
   maxChargeTime: 3
   maxJumpCount: 2
-  apexHeightSecondJump: 3
-  apexTimeSecondJump: 0.2
+  apexHeightFirstJump: 3
+  apexTimeFirstJump: 0.5
+  apexHeightSecondJump: 1.5
+  apexTimeSecondJump: 0.3
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
