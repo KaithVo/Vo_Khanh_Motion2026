@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 
@@ -39,14 +40,9 @@ public class PlayerController : MonoBehaviour
     private float acceleration;
     private float deceleration;
 
-    //Jump Task 1
-    public float apexHeight;
-    public float apexTime;
 
     private float jumpVelocity;
     private float jumpGravity;
-    private bool isJumping = false;
-    private bool jumpPressed = false;
     private float normalGravity;
 
     // Task 2 - Terminal Velocity
@@ -59,19 +55,40 @@ public class PlayerController : MonoBehaviour
     private FacingDirection lastFacingDirection = FacingDirection.right;
     private Vector2 playerInput;
 
+
     //Charging Mechanic
-    [Header("Charge Settings")]
+    [Header("Charge Setting")]
+    public SpriteRenderer playerSprite;
 
-    public float chargeSpeed = 12f;
-    public float chargeDuration = 0.25f;
+    public Color chargingColor = Color.red;
+    private Color normalColor;
 
-    private float chargeTimer = 0f;
-    private float chargeDurationTimer = 0f;
-
-    //Condition check
     private bool isCharging = false;
-    private bool isChargeLaunching = false;
-    private bool chargePressed = false;
+    private float chargeTimer = 0f;
+    public float maxChargeTime = 3f;
+
+
+    //Double Jump
+
+    public int maxJumpCount = 2; // single + double jump
+
+    private int jumpCount = 0; // how many jumps done currently
+    private bool isJumping = false;
+
+    public float apexHeightFirstJump;
+    public float apexTimeFirstJump;
+
+    public float apexHeightSecondJump;
+    public float apexTimeSecondJump;
+
+    private float jumpVelocityFirstJump;
+    private float jumpGravityFirstJump;
+
+    private float jumpVelocitySecondJump;
+    private float jumpGravitySecondJump;
+
+    private bool jumpPressed = false;
+
 
     // Start is called before the first frame update
     void Start()
@@ -81,8 +98,16 @@ public class PlayerController : MonoBehaviour
 
         normalGravity = playerRB.gravityScale;
 
-        jumpVelocity = (2f * apexHeight) / apexTime;
-        jumpGravity = (-2f * apexHeight) / apexTime;
+        jumpVelocityFirstJump = (2f * apexHeightFirstJump) / apexTimeFirstJump;
+        jumpGravityFirstJump = (-2f * apexHeightFirstJump) / apexTimeFirstJump;
+
+        jumpVelocitySecondJump = (3f * apexHeightSecondJump) / apexTimeSecondJump;
+        jumpGravitySecondJump = (-3f * apexHeightSecondJump) / apexTimeSecondJump;
+
+
+        //Normal sprite color at the start
+        normalColor = playerSprite.color;
+
     }
 
     void FixedUpdate()
@@ -111,24 +136,35 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current.leftShiftKey.wasPressedThisFrame)
+        if (Keyboard.current.leftShiftKey.wasPressedThisFrame && !isDashing)
         {
-            dashTriggered = true;
-            isDashing = true;
+            isCharging = true;
+            chargeTimer = 0f;
+            playerSprite.color = chargingColor;
         }
+
+        if (isCharging)
+        {
+            chargeTimer += Time.deltaTime;
+            chargeTimer = Mathf.Clamp(chargeTimer, 0f, maxChargeTime);
+
+            if (Keyboard.current.leftShiftKey.wasReleasedThisFrame)
+            {
+                isCharging = false;
+                isDashing = true;
+                dashTriggered = true;
+                timeDashing = 0f;
+
+                // Return to the normal sprite colour
+                playerSprite.color = normalColor;
+            }
+        }
+
+
+
         if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             jumpPressed = true;
-        }
-
-        if (Keyboard.current.leftShiftKey.wasPressedThisFrame)
-        {
-            chargePressed = true;
-        }
-
-        if (Keyboard.current.leftShiftKey.wasReleasedThisFrame)
-        {
-            chargePressed = false;
         }
 
     }
@@ -138,112 +174,71 @@ public class PlayerController : MonoBehaviour
 
         Vector2 currentVelocity = playerRB.linearVelocity;
 
-        //Charging Mechenic
-        // Start charging
-        if (chargePressed && !isChargeLaunching)
-        {
-            isCharging = true;
-            chargeTimer = 0f;
-        }
 
-        // Increase charge time
-        if (isCharging)
-        {
-            chargeTimer += Time.deltaTime;
-
-            if (chargeTimer >= 3f)
-            {
-                chargeTimer = 3f;
-            }
-        }
-
-        // Release the charge
-        if (!chargePressed && isCharging)
-        {
-            isCharging = false;
-            isChargeLaunching = true;
-            chargeDurationTimer = 0f;
-        }
-
-        // Launch the player
-        if (isChargeLaunching)
-        {
-            chargeDurationTimer += Time.deltaTime;
-
-            float chargeAmount = chargeTimer / 3f;
-
-            float launchSpeed = chargeSpeed * chargeAmount;
-
-            float direction = playerInput.x;
-
-            if (direction == 0)
-            {
-                direction = 1f;
-            }
-
-            currentVelocity.x = direction * launchSpeed;
-
-            if (chargeDurationTimer >= chargeDuration)
-            {
-                isChargeLaunching = false;
-            }
-        }
-
-        // Reset input flags
-        chargePressed = false;
-
-
-        // Check if the player is grounded
         if (IsGrounded())
         {
-            coyoteTime = 0;
+            jumpCount = 0;
+            isJumping = false;
+            playerRB.gravityScale = normalGravity; // Ensure gravity reset on ground
         }
-        else
+
+        // Handle jump press to allow single or double jump:
+        if (jumpPressed)
         {
-            coyoteTime -= Time.deltaTime;
+            if (jumpCount < maxJumpCount)
+            {
+                jumpCount++;
+                isJumping = true;
+
+                if (jumpCount == 1)
+                {
+                    currentVelocity.y = jumpVelocityFirstJump;
+                    playerRB.gravityScale = 0f; // Disable default gravity to use custom
+                }
+                else if (jumpCount == 2)
+                {
+                    currentVelocity.y = jumpVelocitySecondJump;
+                    playerRB.gravityScale = 0f; // Disable default gravity to use custom
+                }
+            }
+            jumpPressed = false;
         }
 
-        // Check if the player can jump
-        if (jumpPressed && (IsGrounded() || coyoteTime > 0f) && !isJumping)
-        {
-            currentVelocity.y = jumpVelocity;
-
-            isJumping = true;
-
-            // Disable Unity gravity
-            playerRB.gravityScale = 0f;
-
-            // Reset coyote time
-            coyoteTime = 0f;
-        }
-
-        jumpPressed = false;
-
-        // Apply our own gravity
+        // Apply custom gravity according to jump count while jumping:
         if (isJumping)
         {
-            currentVelocity.y += jumpGravity * Time.deltaTime;
+            if (jumpCount == 1)
+            {
+                currentVelocity.y += jumpGravityFirstJump * Time.deltaTime;
+            }
+            else if (jumpCount == 2)
+            {
+                currentVelocity.y += jumpGravitySecondJump * Time.deltaTime;
+            }
         }
 
-        // Task 2 - Terminal Velocity
+        // Terminal velocity clamp:
         if (currentVelocity.y < -terminalSpeed)
         {
             currentVelocity.y = -terminalSpeed;
         }
-        // Check if the player has landed
-        if (isJumping && IsGrounded() && currentVelocity.y <= 0f)
+
+        // When player lands:
+        if (IsGrounded() && currentVelocity.y <= 0f)
         {
-            currentVelocity.y = 0f;
-
+            jumpCount = 0;
             isJumping = false;
-
-            // Restore original gravity
-            playerRB.gravityScale = normalGravity;
+            currentVelocity.y = 0f;
+            playerRB.gravityScale = normalGravity; // Restore default gravity
         }
 
 
         //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
-        if (!isDashing)
+        if (isCharging)
+        {
+            currentVelocity.x = 0f;
+        }
+        else if (!isDashing)
         {
             currentVelocity = WalkUpdate(playerInput, currentVelocity);
         }
@@ -264,12 +259,15 @@ public class PlayerController : MonoBehaviour
             }
 
             timeDashing += Time.deltaTime;
+
             if (timeDashing > dashDuration)
             {
                 isDashing = false;
                 timeDashing = 0f;
             }
         }
+
+
         //Run the dash logic for this otherwise
 
         playerRB.linearVelocity = currentVelocity;
@@ -323,7 +321,6 @@ public class PlayerController : MonoBehaviour
 
     public bool IsDashing()
     {
-        bool isDashing = playerInput.x != 0 && Keyboard.current.shiftKey.isPressed;
 
         return isDashing;
     }
