@@ -1,47 +1,33 @@
+
 using UnityEngine;
 
 public class BouncyWall : MonoBehaviour
 {
-    [Tooltip("How strong the player is pushed away.")]
-    public float bounceForce = 10f;
-
-    [Tooltip("Minimum time in seconds between bounces.")]
-    public float bounceCooldown = 1f;
-
-    private float cooldownTimer = 0f;
-
-    private void Update()
-    {
-        // Reduce cooldown timer over time
-        if (cooldownTimer > 0f)
-        {
-            cooldownTimer -= Time.deltaTime;
-        }
-    }
+    public float bounceSpeed = 5f;
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // Only trigger if cooldown has expired
-        if (cooldownTimer > 0f)
-            return;
+        // Check if the object touching the wall is the player
+        PlayerController player = collision.collider.GetComponentInParent<PlayerController>();
 
-        // Check if the object colliding has a Rigidbody2D and tag "Player"
-        if (collision.gameObject.CompareTag("Player"))
+        if (player == null)
         {
-            Rigidbody2D playerRb = collision.gameObject.GetComponent<Rigidbody2D>();
-
-            if (playerRb != null)
-            {
-                // Calculate direction from wall to player and normalize
-                Vector2 bounceDirection = (collision.transform.position - transform.position).normalized;
-
-                // Apply bounce force in that direction
-                playerRb.linearVelocity = new Vector2(0, playerRb.linearVelocity.y); // Optional: reset horizontal velocity before bounce
-                playerRb.AddForce(bounceDirection * bounceForce, ForceMode2D.Impulse);
-
-                // Start cooldown
-                cooldownTimer = bounceCooldown;
-            }
+            return;
         }
+
+        // Get the player's Rigidbody2D
+        Rigidbody2D playerRB = player.GetComponent<Rigidbody2D>();
+
+        // Determine which side of the wall the player is on
+        float direction = Mathf.Sign(playerRB.position.x - transform.position.x);
+
+        // Get the player's current velocity
+        Vector2 currentVelocity = playerRB.linearVelocity;
+
+        // Push the player away from the wall
+        currentVelocity.x = direction * bounceSpeed;
+
+        // Apply the new velocity
+        playerRB.linearVelocity = currentVelocity;
     }
 }

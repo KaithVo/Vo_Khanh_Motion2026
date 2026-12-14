@@ -243,6 +243,7 @@ public class PlayerController : MonoBehaviour
         }
 
 
+
         //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
         if (isCharging)
         {
