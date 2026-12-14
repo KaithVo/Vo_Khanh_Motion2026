@@ -70,6 +70,8 @@ public class PlayerController : MonoBehaviour
 
     //Double Jump
 
+    [Header("Double jump Setting")]
+
     public int maxJumpCount = 2; // single + double jump
 
     private int jumpCount = 0; // how many jumps done currently
@@ -90,6 +92,13 @@ public class PlayerController : MonoBehaviour
     private bool jumpPressed = false;
 
 
+
+    [Header("Bouncy Wall")]
+    public float wallBounceSpeed = 5f;
+
+    private bool isWallBouncing;
+
+
     // Start is called before the first frame update
     void Start()
     {
@@ -99,15 +108,10 @@ public class PlayerController : MonoBehaviour
         normalGravity = playerRB.gravityScale;
 
         jumpVelocityFirstJump = (2f * apexHeightFirstJump) / apexTimeFirstJump;
-
-        jumpGravityFirstJump = (-2f * apexHeightFirstJump) /
-                               (apexTimeFirstJump * apexTimeFirstJump);
-
+        jumpGravityFirstJump = (-2f * apexHeightFirstJump) / apexTimeFirstJump;
 
         jumpVelocitySecondJump = (2f * apexHeightSecondJump) / apexTimeSecondJump;
-
-        jumpGravitySecondJump = (-2f * apexHeightSecondJump) /
-                                (apexTimeSecondJump * apexTimeSecondJump);
+        jumpGravitySecondJump = (-2f * apexHeightSecondJump) / apexTimeSecondJump;
 
 
         //Normal sprite color at the start
@@ -141,8 +145,10 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        //if hold shift and not dashing, means its charging, starts timing, nd change color
         if (Keyboard.current.leftShiftKey.wasPressedThisFrame && !isDashing)
         {
+
             isCharging = true;
             chargeTimer = 0f;
             playerSprite.color = chargingColor;
@@ -326,7 +332,7 @@ public class PlayerController : MonoBehaviour
 
     public bool IsDashing()
     {
-
+        bool isDashing = playerInput.x != 0 && Keyboard.current.shiftKey.isPressed;
         return isDashing;
     }
 
@@ -343,6 +349,24 @@ public class PlayerController : MonoBehaviour
 
         return lastFacingDirection;
     }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        Debug.Log("Something hit the Bouncy Wall!");
+
+        PlayerController player =
+            collision.collider.GetComponentInParent<PlayerController>();
+
+        if (player == null)
+        {
+            Debug.Log("PlayerController was not found!");
+            return;
+        }
+
+        Debug.Log("Player detected!");
+    }
+
+
 }
 
 
