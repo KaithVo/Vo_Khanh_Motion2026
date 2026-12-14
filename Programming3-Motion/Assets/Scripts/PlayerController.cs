@@ -108,10 +108,10 @@ public class PlayerController : MonoBehaviour
         normalGravity = playerRB.gravityScale;
 
         jumpVelocityFirstJump = (2f * apexHeightFirstJump) / apexTimeFirstJump;
-        jumpGravityFirstJump = (-2f * apexHeightFirstJump) / apexTimeFirstJump;
+        jumpGravityFirstJump = (-2f * apexHeightFirstJump) / ( apexTimeFirstJump * apexTimeFirstJump);
 
         jumpVelocitySecondJump = (2f * apexHeightSecondJump) / apexTimeSecondJump;
-        jumpGravitySecondJump = (-2f * apexHeightSecondJump) / apexTimeSecondJump;
+        jumpGravitySecondJump = (-2f * apexHeightSecondJump) / (apexTimeSecondJump * apexTimeSecondJump);
 
 
         //Normal sprite color at the start
@@ -184,7 +184,6 @@ public class PlayerController : MonoBehaviour
     {
 
         Vector2 currentVelocity = playerRB.linearVelocity;
-
 
         if (IsGrounded())
         {
@@ -332,7 +331,7 @@ public class PlayerController : MonoBehaviour
 
     public bool IsDashing()
     {
-        bool isDashing = playerInput.x != 0 && Keyboard.current.shiftKey.isPressed;
+        //bool isDashing = playerInput.x != 0 && Keyboard.current.leftshiftKey.wasPressed;
         return isDashing;
     }
 
