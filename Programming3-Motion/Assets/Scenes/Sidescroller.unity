@@ -149,8 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a7ee3a64d694448b8877f6e09beaab8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BouncyWall
-  bounceForce: 100
-  bounceCooldown: 1
+  bounceSpeed: 5
 --- !u!65 &481884829
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1792,7 +1791,7 @@ MonoBehaviour:
   playerSprite: {fileID: 874392359}
   chargingColor: {r: 1, g: 0, b: 0, a: 1}
   maxChargeTime: 3
-  maxJumpCount: 2
+  maxJumpCount: 3
   apexHeightFirstJump: 3
   apexTimeFirstJump: 0.5
   apexHeightSecondJump: 1.5

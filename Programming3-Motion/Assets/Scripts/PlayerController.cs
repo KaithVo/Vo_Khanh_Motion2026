@@ -72,8 +72,6 @@ public class PlayerController : MonoBehaviour
 
     [Header("Double jump Setting")]
 
-    public int maxJumpCount = 2; // single + double jump
-
     private int jumpCount = 0; // how many jumps done currently
     private bool isJumping = false;
 
@@ -195,7 +193,7 @@ public class PlayerController : MonoBehaviour
         // Handle jump press to allow single or double jump:
         if (jumpPressed)
         {
-            if (jumpCount < maxJumpCount)
+            if (jumpCount < 2)
             {
                 jumpCount++;
                 isJumping = true;
